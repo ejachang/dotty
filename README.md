@@ -18,5 +18,3 @@ Things are hard enough. Hopefully these will make me less dotty.
 A work in progress. As a maybe-wise man once advised about an overwhelming
 repo - start from scratch and use the original as a reference and build my own
 bit by bit. This is perhaps an immature attempt to get to a more mature state.
-
-Human made unless otherwise stated (or blissfully unaware)
