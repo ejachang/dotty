@@ -1,0 +1,58 @@
+# ~/.zshrc
+
+alias vipy='venv/bin/ipython'
+
+# git
+alias g='git'
+alias grt='git rebase -i HEAD~2'
+alias gbr='git branch'
+alias gsts='git status'
+alias gcf='git clean -f'
+alias gcfn='git clean -fn'
+alias gdsf='git diff'
+alias glog='git log'
+alias grso='git reset --soft HEAD~1'
+# If you want to use branches, you can use branches, and use the origin as a remote
+# git push -u origin NAME_OF_YOUR_BRANCH
+gbranch() { git push -u origin $1; }
+
+gdiffno() { git diff --name-only $1; }
+gdiff() { git diff $1; }
+
+greb() { git rebase -i HEAD~$1; }
+glogs() { git log -S $1; }
+
+# https://stackoverflow.com/a/2003515
+# $ git push -d <remote_name> <branchname>
+gdbranch() { git push -d $1 $2; }
+
+# networking
+show-processes() { lsof -i :$1; }
+
+# format
+fmtjq() { jq . $1; }
+
+# files
+# $1 - application name
+# $2 - file name 
+open-with() { open -a $1 $2; }
+
+# replacing things
+# credit: fiendish
+something-replace() { fd .py -X sd $1 $2; }
+alias delete-pycache-stuff='find . -type f -name '*.py[co]' -delete -o -type d -name __pycache__ -delete'
+
+# finding things
+find-file() { find $1 | grep $2; }
+
+# arguments:
+# $1 - directory to search
+# $2 - text to find
+# $3 - how many lines before and after the found term (hard coded)
+find-text() { grep -r $1 -e $2 --color -C 1; }
+find-text-with-default-exclude() { grep -r --exclude-dir='.*' -e $1 -C 2; }
+
+# tmux
+tasn() { tmux attach-session -t $1; }
+alias tmcc='clear && tmux clear-history'
+alias tas='tmux attach-session'

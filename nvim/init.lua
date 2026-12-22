@@ -1,0 +1,1506 @@
+---@diagnostic disable: missing-fields
+--
+-- |_ _| \ | |_ _|_   _| |_   _  __ _
+--  | ||  \| || |  | | | | | | |/ _` |
+--  | || |\  || |  | |_| | |_| | (_| |
+-- |___|_| \_|___| |_(_)_|\__,_|\__,_|
+--
+
+vim.opt.autoread = true
+vim.opt.autoindent = true
+vim.opt.backspace = { "indent", "eol", "start" }
+vim.opt.cmdheight = 2
+vim.opt.cursorline = true
+vim.opt.encoding = "utf-8"
+vim.opt.exrc = true
+vim.opt.expandtab = true
+vim.opt.fileformats:append("mac")
+vim.opt.guicursor = {
+	"n-v-c:block-Cursor/lCursor",
+	"i:ver100-iCursor/lCursor",
+	"a:blinkon0",
+}
+vim.opt.hidden = true
+vim.opt.history = 10000
+vim.opt.hlsearch = true
+vim.opt.ignorecase = true
+vim.opt.incsearch = true
+-- vim.opt.lazyredraw = true -- Don't redraw while executing macros (good performance config)
+vim.opt.completeopt = { "menu", "menuone", "noselect", "preview", "noinsert" }
+vim.opt.magic = true
+vim.opt.modelines = 5
+vim.opt.backup = false
+vim.opt.scrolloff = 7
+vim.opt.shell = os.getenv("SHELL")
+vim.opt.shiftwidth = 2
+vim.opt.showcmd = true
+vim.opt.showmatch = true
+vim.opt.matchtime = 2
+vim.opt.showmode = true
+vim.opt.smartcase = true
+vim.opt.smarttab = true
+vim.opt.softtabstop = -1
+vim.opt.tabpagemax = 15
+vim.opt.tabstop = 2
+vim.opt.title = true
+vim.opt.titlestring = "󰅷 %t"
+
+vim.api.nvim_create_autocmd("VimEnter", {
+	once = true,
+	callback = function()
+		vim.opt.titleold = ""
+	end,
+})
+vim.opt.ttimeout = true
+vim.opt.ttimeoutlen = 50
+vim.opt.vb = false
+vim.opt.eb = false
+
+-- Set minimum window sizes early to allow session restoration and focus.nvim
+vim.opt.winminheight = 1
+vim.opt.winminwidth = 1
+
+-- equalalways: conditionally set based on focus.nvim availability
+vim.api.nvim_create_autocmd("VimEnter", {
+	callback = function()
+		local has_focus = pcall(require, "focus")
+		if has_focus then
+			vim.opt.equalalways = false
+		else
+			vim.opt.equalalways = true
+		end
+	end,
+})
+
+-- Highlight active window by dimming inactive ones
+vim.api.nvim_create_autocmd({ "WinEnter", "BufWinEnter" }, {
+	callback = function()
+		vim.wo.winhighlight = ""
+	end,
+})
+
+vim.api.nvim_create_autocmd("WinLeave", {
+	callback = function()
+		vim.wo.winhighlight = "Normal:NormalNC,NormalFloat:NormalNC"
+	end,
+})
+
+vim.opt.updatetime = 300
+vim.opt.spell = false
+vim.opt.shortmess:append("c")
+vim.opt.shortmess:append("T")
+vim.opt.shortmess:append("a")
+vim.opt.shortmess:append("W")
+vim.opt.swapfile = false
+vim.opt.backup = false
+vim.opt.writebackup = false
+vim.opt.wrap = true
+vim.opt.list = true
+vim.opt.listchars = { tab = "⇛ ", nbsp = "␣", trail = "•", precedes = "«", extends = "»" }
+vim.cmd("set cedit=<C-v>")
+
+vim.g.mapleader = ","
+
+vim.opt.inccommand = "nosplit" -- live replace
+vim.opt.termguicolors = true
+
+-- searching stuff
+vim.keymap.set("n", "<C-\\>", ":nohls<CR>", { noremap = true, silent = true })
+vim.keymap.set("i", "<C-\\>", "<C-O>:nohls<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "*", "*``", { noremap = true, silent = true })
+
+-- Edit the vimrc file
+vim.keymap.set("n", "ev", ":e $MYVIMRC<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "evr", ":source $MYVIMRC<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "tt", ":tablast<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "te", ":tabedit<Space>", { noremap = true, silent = true })
+vim.keymap.set("n", "tn", ":tabnext<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "tp", ":tabprev<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "tc", ":tabnew<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "tm", ":tabm<Space>", { noremap = true, silent = true })
+vim.keymap.set("n", "tx", ":tabclose<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "t1", "1gt<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "t2", "2gt<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "t3", "3gt<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "t4", "4gt<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "t5", "5gt<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "t6", "6gt<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "fbk", ":bd!<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "fak", ":%bd!|e#<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "<leader>bo", ":bp<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "<leader>bi", ":bn<CR>", { noremap = true, silent = true })
+
+-- Enable filetype plugins to handle indents
+vim.cmd("filetype plugin indent on")
+
+-- NOTE: Map <leader>P to paste before cursor from system clipboard in normal and visual modes
+vim.keymap.set({ "n", "v" }, "<leader>P", '"+P', { noremap = true, silent = true })
+
+-- Set leader key
+vim.g.mapleader = ","
+
+-- NvimTree mappings
+vim.keymap.set("n", "<leader>ntt", ":NvimTreeToggle<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "<leader>ntc", ":NvimTreeClose<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "<leader>ntf", ":NvimTreeFindFile<CR>", { noremap = true, silent = true })
+
+-- Rename mapping
+vim.keymap.set("n", "<leader>re", ":Rename ", { noremap = true })
+
+-- Terminal mode escape
+vim.keymap.set("t", "<C-o>", "<C-\\><C-n>", { noremap = true })
+
+-- Yank current file path (full absolute path to clipboard)
+vim.keymap.set("n", "yd", function()
+	local path = vim.fn.expand("%:p")
+	vim.fn.setreg("+", path)
+	vim.notify("Copied: " .. path)
+end, { noremap = true, desc = "Copy file path" })
+
+vim.keymap.set("v", "yd", function()
+	local start_line = vim.fn.line("v")
+	local end_line = vim.fn.line(".")
+	if start_line > end_line then
+		start_line, end_line = end_line, start_line
+	end
+	local path = vim.fn.expand("%:p")
+	local text = (start_line == end_line) and string.format("%s:%d", path, start_line)
+		or string.format("%s:%d-%d", path, start_line, end_line)
+	vim.fn.setreg("+", text)
+	vim.notify("Copied: " .. text)
+	vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "n", true)
+end, { noremap = true, desc = "Copy file path with range" })
+
+-- Enable syntax highlighting
+vim.cmd("syntax enable")
+
+-- GUI options
+-- vim.o.guioptions:remove("T") -- remove Toolbar
+-- vim.o.guioptions:remove("r") -- remove right scrollbar
+-- vim.o.guioptions:remove("L") -- remove left scrollbar
+
+-- Line numbers
+vim.opt.number = true
+
+-- Status line
+vim.opt.laststatus = 2
+
+-- Scrolling options
+vim.opt.scrolloff = 8
+vim.opt.sidescrolloff = 15
+vim.opt.sidescroll = 1
+
+-- Status line command
+if vim.fn.has("cmdline_info") == 1 then
+	vim.opt.showcmd = true
+end
+
+-- Change working directory mappings
+vim.keymap.set("n", "<leader>cd", ":cd %:p:h<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "<leader>cg", ":Gcd<CR>", { noremap = true, silent = true })
+
+-- Disable Ex mode
+vim.keymap.set("n", "Q", "<Nop>", { noremap = true })
+
+-- Helpers
+vim.keymap.set({ "v" }, "<leader>srt", ":!sort<CR>", { noremap = true, silent = true })
+vim.keymap.set({ "v" }, "<leader>uq", ":!uniq<CR>", { noremap = true, silent = true })
+
+-- Wrapped lines navigation
+vim.keymap.set("n", "j", "gj", { noremap = true })
+vim.keymap.set("n", "k", "gk", { noremap = true })
+
+-- Command aliases
+vim.api.nvim_create_user_command("Q", "q", {})
+vim.api.nvim_create_user_command("Qa", "qa", {})
+vim.api.nvim_create_user_command("W", "w", {})
+vim.api.nvim_create_user_command("Wa", "wa", {})
+vim.api.nvim_create_user_command("Wqa", "wqa", {})
+vim.api.nvim_create_user_command("Qwa", "wqa", {})
+vim.api.nvim_create_user_command("E", "e", {})
+
+-- Command-line abbreviations for common typos with bang
+vim.cmd("cnoreabbrev E! e!")
+vim.cmd("cnoreabbrev W! w!")
+vim.cmd("cnoreabbrev Q! q!")
+vim.cmd("cnoreabbrev Wq wq")
+vim.cmd("cnoreabbrev WQ wq")
+vim.cmd("cnoreabbrev Wq! wq!")
+vim.cmd("cnoreabbrev WQ! wq!")
+
+vim.g.ale_keep_list_window_open = 0
+vim.g.ale_lint_delay = 200
+vim.g.ale_lint_on_enter = 1
+vim.g.ale_lint_on_save = 1
+vim.g.ale_lint_on_text_changed = "always"
+vim.g.ale_open_list = 0
+vim.g.ale_set_loclist = 0
+vim.g.ale_linters_explicit = 1
+vim.g.ale_set_quickfix = 0
+vim.g.ale_sign_column_always = 1
+vim.g.ale_sign_error = ">>"
+vim.g.ale_echo_cursor = 0
+vim.g.ale_sign_offset = 1000000
+vim.g.ale_sign_warning = "--"
+vim.g.ale_completion_enabled = 0
+vim.g.ale_use_neovim_diagnostics_api = 1
+
+-- Realign the whole file
+vim.keymap.set("n", "<leader>D", "ggVG=<CR>", { noremap = true, silent = true })
+
+-- Clang format style options
+vim.g.clang_format_style_options = {
+	AccessModifierOffset = -4,
+	AllowShortIfStatementsOnASingleLine = "true",
+	AlwaysBreakTemplateDeclarations = "true",
+	Standard = "C++11",
+}
+
+-- Set make program
+vim.opt.makeprg = "make -j9"
+vim.keymap.set("n", "<Leader>m", ":make!<CR>", { noremap = true, silent = true })
+
+-- Create parent directories on write
+if not vim.fn.exists("*s:MkNonExDir") then
+	function _G.MkNonExDir(file, buf)
+		if vim.fn.empty(vim.fn.getbufvar(buf, "&buftype")) == 1 and not string.match(file, "^%w+:") then
+			local dir = vim.fn.fnamemodify(file, ":h")
+			if vim.fn.isdirectory(dir) == 0 then
+				vim.fn.mkdir(dir, "p")
+			end
+		end
+	end
+end
+
+-- Maintain undo history between sessions
+vim.opt.undofile = true
+
+-- Conceal settings
+if vim.fn.has("conceal") == 1 then
+	vim.opt.conceallevel = 0
+end
+
+-- Highlight captures under cursor
+vim.keymap.set("n", "<space>th", ":TSHighlightCapturesUnderCursor<CR>", { noremap = true, silent = true })
+
+-- Disable Jedi auto initialization
+vim.g.jedi_auto_initialization = 0
+
+-- Source environment on directory change
+function _G.SourceEnvOnDirChange()
+	if vim.tbl_contains(vim.tbl_keys(vim.v.event), "cwd") then
+		local sources = _G.SourceEnv()
+		if sources then
+			require("noice").notify("reloaded env", "debug")
+		end
+	end
+end
+
+vim.g.dotenv_files = { ".env", ".env-build", ".env-runtime", ".env-override", ".env-secrets" }
+
+-- Load all vim.g.dotenv_files in the current directory if present
+-- @param files table
+-- @return table
+function _G.SourceEnv(_files)
+	local loaded = {}
+	for _, file in ipairs(vim.g.dotenv_files) do
+		if vim.fn.filereadable(file) == 1 then
+			table.insert(loaded, file)
+			vim.cmd("silent! Dotenv " .. file)
+		end
+	end
+	return loaded
+end
+
+vim.keymap.set("n", "<leader>se", ":lua SourceEnv()<CR>", { noremap = true, silent = true })
+
+-- Print environment variables
+function _G.Env()
+	local evars = vim.fn.environ()
+	for _, var in ipairs(vim.fn.sort(vim.tbl_keys(evars))) do
+		print(var .. "=" .. evars[var])
+	end
+end
+
+vim.keymap.set("n", "<leader>ee", ":e .env<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "<leader>eo", ":e .env-override<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "<leader>el", ":e!<CR>", { noremap = true, silent = true })
+
+-- Redraw the screen when gaining focus
+vim.api.nvim_create_autocmd("FocusGained", {
+	pattern = "*",
+	command = "redraw!",
+})
+
+-- Check if the file has been changed outside of Vim when gaining focus or entering a buffer
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter" }, {
+	pattern = "*",
+	command = "checktime",
+})
+
+-- Source environment on directory change
+vim.api.nvim_create_autocmd("DirChanged", {
+	pattern = "*",
+	callback = function()
+		_G.SourceEnvOnDirChange()
+	end,
+})
+
+-- Source environment on Vim enter
+vim.api.nvim_create_autocmd("VimEnter", {
+	pattern = "*",
+	callback = function()
+		_G.SourceEnv()
+	end,
+})
+
+-- Terminal settings
+vim.api.nvim_create_augroup("filetype_terminal", { clear = true })
+vim.api.nvim_create_autocmd("TermEnter", {
+	group = "filetype_terminal",
+	pattern = "*",
+	command = "setlocal nospell nonumber wrap",
+})
+if vim.fn.exists("+termguicolors") == 1 then
+	vim.api.nvim_create_autocmd({ "TermEnter", "TermOpen" }, {
+		group = "filetype_terminal",
+		pattern = "*",
+		command = "set termguicolors",
+	})
+end
+
+-- Custom filetypes, including YAML-based LookML dashboards.
+vim.filetype.add({
+	extension = {
+		jsonl = "json",
+		mdx = "mdx",
+	},
+	pattern = {
+		[".*%.dashboard%.lookml"] = "yaml",
+	},
+})
+
+vim.api.nvim_create_augroup("filetype_mdx", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_mdx",
+	pattern = "mdx",
+	command = "setlocal spell wrap linebreak",
+})
+
+-- XML-specific configuration
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "xml" },
+	callback = function()
+		-- Better folding for XML
+		vim.opt_local.foldmethod = "expr"
+		vim.opt_local.foldexpr = "nvim_treesitter#foldexpr()"
+		vim.opt_local.foldenable = false -- Start with folds open
+	end,
+})
+
+vim.api.nvim_create_augroup("filetype_typespec", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_typespec",
+	pattern = "typespec",
+	command = "setlocal spell nowrap conceallevel=1",
+})
+
+-- Typescript settings
+vim.api.nvim_create_augroup("filetype_typescript", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_typescript",
+	pattern = { "typescript", "typescriptreact" },
+	command = "setlocal spell wrap",
+})
+
+-- Ruby settings
+vim.api.nvim_create_augroup("filetype_ruby", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_ruby",
+	pattern = "ruby",
+	callback = function()
+		vim.keymap.set("n", "<leader>tn", ":TestLast -n<CR>", { noremap = true, silent = true, buffer = true })
+		vim.keymap.set("n", "<leader>tq", ":TestLast --fail-fast<CR>", { noremap = true, silent = true, buffer = true })
+		vim.keymap.set(
+			"n",
+			"<leader>to",
+			":TestLast --only-failures<CR>",
+			{ noremap = true, silent = true, buffer = true }
+		)
+		vim.keymap.set("n", "<leader>tv", function()
+			vim.env.VCR_RECORD = "all"
+			vim.cmd("TestLast")
+			vim.env.VCR_RECORD = nil
+		end, { noremap = true, silent = true, buffer = true })
+	end,
+})
+
+-- Python settings
+vim.api.nvim_create_augroup("filetype_python", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_python",
+	pattern = "python",
+	command = "setlocal tabstop=4 shiftwidth=4",
+})
+
+-- Lua settings
+vim.api.nvim_create_augroup("filetype_lua", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_lua",
+	pattern = "lua",
+	command = "setlocal colorcolumn=122 nospell",
+})
+vim.keymap.set("n", "<leader>tj", ":TestFile --no-keep-going<CR>", { noremap = true, silent = true })
+
+-- Git commit settings
+vim.api.nvim_create_augroup("filetype_gitcommit", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_gitcommit",
+	pattern = "gitcommit",
+	command = "setlocal colorcolumn=73 tabstop=2 spell wrap",
+})
+
+-- Disable folding for git files
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "git",
+	command = "set nofoldenable",
+})
+
+-- Go settings
+vim.api.nvim_create_augroup("filetype_go", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_go",
+	pattern = "go",
+	command = "setlocal shiftwidth=2 expandtab nospell",
+})
+vim.keymap.set("n", "<leader><t-d>", ":lua DebugNearest()<CR>", { noremap = true, silent = true })
+
+-- Rust settings
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "rust",
+	command = "setlocal makeprg=cargo\\ run colorcolumn=100",
+})
+
+-- JavaScript settings
+vim.api.nvim_create_augroup("filetype_javascript", { clear = true })
+vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead" }, {
+	group = "filetype_javascript",
+	pattern = ".eslintrc",
+	command = "set filetype=json",
+})
+
+vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead" }, {
+	group = "filetype_javascript",
+	pattern = ".jsonl",
+	command = "set filetype=json",
+})
+
+-- Perl settings
+vim.api.nvim_create_augroup("filetype_perl", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_perl",
+	pattern = "perl",
+	command = "setlocal tabstop=8 shiftwidth=8 noexpandtab nolist",
+})
+
+-- Shell settings
+vim.api.nvim_create_augroup("filetype_sh", { clear = true })
+vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead" }, {
+	group = "filetype_sh",
+	pattern = ".alias",
+	command = "set filetype=sh",
+})
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_sh",
+	pattern = "sh",
+	command = "setlocal noexpandtab nospell",
+})
+
+-- Vim settings
+vim.api.nvim_create_augroup("filetype_vim", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_vim",
+	pattern = "vim",
+	command = "setlocal nospell",
+})
+
+-- Typst settings
+vim.api.nvim_create_augroup("filetype_typst", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+	group = "filetype_typst",
+	pattern = "typst",
+	command = "setlocal spell wrap linebreak",
+})
+vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead" }, {
+	group = "filetype_typst",
+	pattern = "*.typ",
+	command = "set filetype=typst",
+})
+
+-- Create parent directories on write
+vim.api.nvim_create_augroup("BWCCreateDir", { clear = true })
+vim.api.nvim_create_autocmd("BufWritePre", {
+	group = "BWCCreateDir",
+	pattern = "*",
+	callback = function()
+		local file = vim.fn.expand("<afile>")
+		local buf = vim.fn.expand("<abuf>")
+		if vim.fn.empty(vim.fn.getbufvar(buf, "&buftype")) == 1 and not string.match(file, "^%w+:") then
+			local dir = vim.fn.fnamemodify(file, ":h")
+			if vim.fn.isdirectory(dir) == 0 then
+				vim.fn.mkdir(dir, "p")
+			end
+		end
+	end,
+})
+
+--- Attempts to require a module and returns nil and the error message if it fails.
+-- @param m The name of the module to require.
+-- @return The module if it was successfully required, or nil and the error message if it failed.
+local function prequire(m)
+	local ok, err = pcall(require, m)
+	if not ok then
+		return nil, err
+	end
+	return err
+end
+
+--- Set neovide configuration
+if vim.g.neovide then
+	vim.g.neovide_transparency = 0.8
+	vim.g.neovide_cursor_antialiasing = true
+	vim.g.neovide_cursor_vfx_mode = "railgun"
+	vim.g.neovide_show_border = false
+end
+
+-- secrets, unversioned local configs, etc.
+prequire("local")
+
+---@diagnostic disable: missing-fields
+-- NOTE: this is the autoloader for lazy.nvim
+-- TODO: checksum verification
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+if not (vim.uv or vim.loop).fs_stat(lazypath) then
+	vim.fn.system({
+		"git",
+		"clone",
+		"--filter=blob:none",
+		"https://github.com/folke/lazy.nvim.git",
+		"--branch=stable", -- latest stable release
+		lazypath,
+	})
+end
+vim.opt.rtp:prepend(lazypath)
+
+require("lazy").setup({
+	{
+		"m00qek/baleia.nvim",
+		ft = "zellij-scrollback",
+		config = function()
+			require("zellij-scrollback").setup()
+		end,
+	},
+	"folke/which-key.nvim",
+	{
+		"rachartier/tiny-inline-diagnostic.nvim",
+		event = "VeryLazy", -- Or `LspAttach`
+		priority = 1000, -- needs to be loaded in first
+		opts = { preset = "powerline" },
+		config = function(opts)
+			require("tiny-inline-diagnostic").setup(opts)
+			vim.diagnostic.config({ virtual_text = false })
+		end,
+	},
+	{
+		"saghen/blink.cmp",
+		-- optional: provides snippets for the snippet source
+		dependencies = {
+			"rafamadriz/friendly-snippets",
+			"xzbdmw/colorful-menu.nvim",
+			"mikavilpas/blink-ripgrep.nvim",
+			{
+				"Kaiser-Yang/blink-cmp-dictionary",
+				dependencies = { "nvim-lua/plenary.nvim" },
+			},
+			{
+				"moyiz/blink-emoji.nvim",
+			},
+		},
+		-- use a release tag to download pre-built binaries
+		version = "*",
+		-- AND/OR build from source, requires nightly: https://rust-lang.github.io/rustup/concepts/channels.html#working-with-nightly-rust
+		-- build = 'cargo build --release',
+		-- If you use nix, you can build from source using latest nightly rust with:
+		-- build = 'nix run .#build-plugin',
+		config = function()
+			---@module 'blink.cmp'
+			---@type blink.cmp.Config
+			require("blink.cmp").setup({
+				-- Experimental signature help support
+				signature = {
+					enabled = true,
+					window = {
+						border = "rounded",
+					},
+				},
+				completion = {
+					documentation = {
+						auto_show = true,
+						auto_show_delay_ms = 100,
+						update_delay_ms = 100,
+						window = {
+							max_width = math.min(64, vim.o.columns),
+							border = "rounded",
+						},
+					},
+					list = {
+						selection = {
+							preselect = false,
+							auto_insert = true,
+						},
+					},
+					keyword = {
+						range = "full",
+					},
+					accept = {
+						auto_brackets = {
+							enabled = true,
+							override_brackets_for_filetypes = {
+								tex = { "{", "}" },
+							},
+						},
+					},
+				},
+				-- 'default' for mappings similar to built-in completion
+				-- 'super-tab' for mappings similar to vscode (tab to accept, arrow keys to navigate)
+				-- 'enter' for mappings similar to 'super-tab' but with 'enter' to accept
+				-- See the full "keymap" documentation for information on defining your own keymap.
+				cmdline = {
+					keymap = {
+						-- recommended, as the default keymap will only show and select the next item
+						["<Tab>"] = { "show", "accept" },
+					},
+					completion = {
+						menu = {
+							auto_show = true,
+						},
+					},
+				},
+				keymap = {
+					preset = "enter",
+				},
+				appearance = {
+					-- Sets the fallback highlight groups to nvim-cmp's highlight groups
+					-- Useful for when your theme doesn't support blink.cmp
+					-- Will be removed in a future release
+					use_nvim_cmp_as_default = true,
+					-- Set to 'mono' for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
+					-- Adjusts spacing to ensure icons are aligned
+					nerd_font_variant = "mono",
+				},
+
+				-- Default list of enabled providers defined so that you can extend it
+				-- elsewhere in your config, without redefining it, due to `opts_extend`
+				sources = {
+					default = {
+						"lazydev",
+						"lsp",
+						"dictionary",
+						"emoji",
+						"path",
+						"snippets",
+						"buffer",
+					},
+					providers = {
+						lazydev = {
+							name = "LazyDev",
+							module = "lazydev.integrations.blink",
+							score_offset = 100,
+							fallbacks = { "lsp" },
+						},
+						lsp = {
+							score_offset = 99,
+						},
+						buffer = {
+							opts = {
+								-- or (recommended) filter to only "normal" buffers
+								get_bufnrs = function()
+									return vim.tbl_filter(function(bufnr)
+										return vim.bo[bufnr].buftype == ""
+									end, vim.api.nvim_list_bufs())
+								end,
+							},
+						},
+						dictionary = {
+							module = "blink-cmp-dictionary",
+							name = "Dict",
+							-- Make sure this is at least 2.
+							-- 3 is recommended
+							min_keyword_length = 5,
+							opts = {
+								-- options for blink-cmp-dictionary
+							},
+						},
+						-- git = {
+						-- 	module = "blink-cmp-git",
+						-- 	name = "Git",
+						-- 	opts = {
+						-- 		-- options for the blink-cmp-git
+						-- 	},
+						-- },
+						emoji = {
+							module = "blink-emoji",
+							name = "Emoji",
+							score_offset = 15,
+							opts = {
+								insert = true,
+							},
+						},
+						ripgrep = {
+							module = "blink-ripgrep",
+							name = "Ripgrep",
+							-- the options below are optional, some default values are shown
+							---@module "blink-ripgrep"
+							---@type blink-ripgrep.Options
+							opts = {
+								prefix_min_len = 7,
+								context_size = 5,
+								max_filesize = "4K",
+							},
+						},
+					},
+				},
+			})
+		end,
+		opts_extend = { "sources.default" },
+	},
+	{ "nvim-tree/nvim-web-devicons", lazy = true },
+	{
+		"numToStr/Comment.nvim",
+		config = function()
+			require("Comment").setup()
+		end,
+	},
+	{
+		"Wansmer/treesj",
+		dependencies = "nvim-treesitter/nvim-treesitter",
+		config = function()
+			require("treesj").setup({
+				use_default_keymaps = false,
+			})
+			vim.keymap.set("n", "gJ", require("treesj").join)
+			vim.keymap.set("n", "gS", require("treesj").split)
+		end,
+	},
+	{
+		"quarto-dev/quarto-nvim",
+		dependencies = {
+			"jmbuhr/otter.nvim",
+			"nvim-treesitter/nvim-treesitter",
+		},
+		ft = { "quarto", "qmd" },
+		config = function()
+			local quarto = require("quarto")
+			quarto.setup({
+				debug = false,
+				closePreviewOnExit = true,
+				lspFeatures = {
+					enabled = true,
+					chunks = "curly",
+					languages = { "python", "bash", "lua", "html" },
+					diagnostics = {
+						enabled = true,
+						triggers = { "BufWritePost" },
+					},
+					completion = {
+						enabled = true,
+					},
+				},
+				codeRunner = {
+					enabled = false,
+					default_method = nil,
+				},
+			})
+
+			-- Quarto keybindings
+			vim.keymap.set("n", "<leader>qp", function()
+				quarto.quartoPreview()
+			end, { desc = "Quarto: Preview", silent = true, noremap = true })
+
+			vim.keymap.set("n", "<leader>qc", function()
+				quarto.quartoClosePreview()
+			end, { desc = "Quarto: Close preview", silent = true, noremap = true })
+
+			-- Quick render commands
+			vim.keymap.set("n", "<leader>qm", ":!quarto render % --to gfm<CR>", {
+				desc = "Quarto: Render to Markdown (GFM)",
+				silent = false,
+				noremap = true,
+			})
+
+			vim.keymap.set("n", "<leader>qh", ":!quarto render % --to html<CR>", {
+				desc = "Quarto: Render to HTML",
+				silent = false,
+				noremap = true,
+			})
+
+			vim.keymap.set("n", "<leader>qd", ":!quarto render % --to pdf<CR>", {
+				desc = "Quarto: Render to PDF",
+				silent = false,
+				noremap = true,
+			})
+		end,
+	},
+	{
+		"nvim-lualine/lualine.nvim",
+		dependencies = {
+			"nvim-tree/nvim-web-devicons",
+		},
+		config = function()
+			require("lualine").setup({
+				options = {
+					icons_enabled = true,
+					disabled_filetypes = {
+						statusline = {},
+						winbar = {},
+					},
+					ignore_focus = {},
+					always_divide_middle = true,
+					globalstatus = false,
+					refresh = {
+						statusline = 1000,
+						tabline = 1000,
+						winbar = 1000,
+					},
+				},
+				sections = {
+					lualine_a = { "mode" },
+					lualine_b = { "branch", "diff" },
+					lualine_c = {
+						{ "filetype", icon_only = true },
+						{ "filename", path = 1 },
+					},
+					lualine_x = {
+						{
+							function()
+								local conversation = package.loaded["copydesk_conversation"]
+								if not conversation then
+									return ""
+								end
+								return (conversation.statusline():gsub("%%", "%%%%"))
+							end,
+							color = function()
+								local conversation = package.loaded["copydesk_conversation"]
+								return conversation and conversation.statusline_color() or "DiagnosticInfo"
+							end,
+						},
+						{ "diagnostics", sources = { "nvim_lsp" } },
+					},
+					lualine_y = {},
+					lualine_z = {},
+				},
+				inactive_sections = {
+					lualine_a = {},
+					lualine_b = { "branch", "diff" },
+					lualine_c = {
+						{ "filetype", icon_only = true },
+						{ "filename", path = 1 },
+					},
+					lualine_x = {},
+					lualine_y = {},
+					lualine_z = {},
+				},
+			})
+		end,
+	},
+	{
+		"nvim-telescope/telescope-fzf-native.nvim",
+		build = "make",
+		enabled = false,
+	},
+	{
+		"nvim-telescope/telescope.nvim",
+		dependencies = {
+			"nvim-lua/plenary.nvim",
+			-- "nvim-telescope/telescope-fzf-native.nvim",
+		},
+		enabled = false,
+		config = function()
+			require("telescopeconfig")
+		end,
+	},
+	{
+		"ibhagwan/fzf-lua",
+		dependencies = { "nvim-tree/nvim-web-devicons" },
+		config = function() end,
+	},
+	{
+		"folke/noice.nvim",
+		branch = "main",
+		config = function()
+			require("noice").setup({
+				-- Blink renders signature help; Noice handles hover documentation.
+				lsp = {
+					signature = { enabled = false },
+				},
+				routes = {
+					{
+						filter = {
+							event = "lsp",
+							kind = "hover",
+							cond = function(message)
+								return message.opts.markdown_table == true
+							end,
+						},
+						view = "hover",
+						opts = {
+							replace = true,
+							render = "plain",
+							format = { "{message}" },
+							win_options = { conceallevel = 0, wrap = false, linebreak = false },
+						},
+					},
+					-- filter write messages "xxxL, xxxB"
+					{ filter = { event = "msg_show", find = "%dL" }, opts = { skip = true } },
+					-- filter yank messages
+					{ filter = { event = "msg_show", find = "%d lines yanked" }, opts = { skip = true } },
+					-- filter undo messages
+					{ filter = { event = "msg_show", find = "%d change" }, opts = { skip = true } },
+					{ filter = { event = "msg_show", find = "%d more line" }, opts = { skip = true } },
+					{ filter = { event = "msg_show", find = "%d fewer line" }, opts = { skip = true } },
+					{ filter = { event = "msg_show", find = "Already at newest change" }, opts = { skip = true } },
+					{ filter = { event = "msg_show", find = "Already at oldest change" }, opts = { skip = true } },
+					{
+						filter = { event = "msg_show", find = "File changed on disk. Buffer reloaded." },
+						opts = { skip = true },
+					},
+				},
+				popupmenu = { enabled = false },
+				markdown = {
+					highlights = {
+						["^Table:%s+.+$"] = "@module",
+						["^(Table info)$"] = "@markup.heading",
+						["^(Storage info)$"] = "@markup.heading",
+					},
+				},
+				-- cmdline = {
+				-- 	format = {
+				-- 		conceal = false,
+				-- 	},
+				-- },
+				-- lsp = {
+				-- 	override = {
+				-- 		["vim.lsp.util.convert_input_to_markdown_lines"] = true,
+				-- 		["vim.lsp.util.stylize_markdown"] = true,
+				-- 		["cmp.entry.get_documentation"] = true,
+				-- 	},
+				-- },
+				notify = {
+					enabled = true,
+					timeout_ms = 500,
+				},
+				presets = { inc_rename = true, lsp_doc_border = true },
+				views = {
+					-- Keep LSP documentation visually separate from code without changing its content.
+					hover = {
+						border = { style = "rounded", padding = { 1, 2 } },
+						win_options = {
+							winhighlight = "NormalFloat:NormalFloat,FloatBorder:FloatBorder",
+						},
+					},
+					cmdline_popup = {
+						border = {
+							style = "none",
+							-- padding = { 2, 3 },
+						},
+						filter_options = {},
+						win_options = {
+							winhighlight = "NormalFloat:NormalFloat,FloatBorder:FloatBorder",
+						},
+					},
+				},
+			})
+		end,
+		dependencies = {
+			"MunifTanjim/nui.nvim",
+			{ "rcarriga/nvim-notify", opts = { background_colour = "#000000" } },
+			"neovim/nvim-lspconfig",
+		},
+	},
+	{
+		"glepnir/lspsaga.nvim",
+		branch = "main",
+		dependencies = { "neovim/nvim-lspconfig" },
+	},
+	{ "norcalli/nvim-colorizer.lua", requires = "nvim-treesitter/nvim-treesitter" },
+	{
+		"kaarmu/typst.vim",
+		ft = "typst",
+		lazy = false,
+	},
+	{
+		"williamboman/mason.nvim",
+		config = function()
+			require("mason").setup({ PATH = "append" })
+		end,
+	},
+	{
+		"nvim-treesitter/nvim-treesitter-textobjects",
+		branch = "main",
+		dependencies = { "nvim-treesitter/nvim-treesitter" },
+	},
+	{
+		"nvim-treesitter/playground",
+		enabled = false,
+		dependencies = { "nvim-treesitter/nvim-treesitter" },
+	},
+	{
+		"ibhagwan/smartyank.nvim",
+		config = function()
+			require("smartyank").setup({
+				highlight = {
+					enabled = true, -- highlight yanked text
+					higroup = "IncSearch", -- highlight group of yanked text
+					timeout = 2000, -- timeout for clearing the highlight
+				},
+				tmux = {
+					enabled = not zellij_clipboard,
+					cmd = { "tmux", "set-buffer", "-w" },
+				},
+				clipboard = { enabled = not zellij_clipboard },
+				osc52 = {
+					enabled = not zellij_clipboard,
+					ssh_only = true, -- OSC52 yank also in local sessions
+					silent = true, -- false to disable the "n chars copied" echo
+				},
+			})
+		end,
+	},
+	{
+		"lukas-reineke/indent-blankline.nvim",
+		dependencies = "nvim-treesitter/nvim-treesitter",
+		main = "ibl",
+		---@module "ibl"
+		---@type ibl.config
+		opts = {},
+	},
+	{
+		"RRethy/vim-illuminate",
+		config = function()
+			require("illuminate").configure({
+				under_cursor = false,
+			})
+		end,
+	},
+	{
+		"mbbill/undotree",
+		config = function()
+			vim.keymap.set("n", "<leader>bu", ":UndotreeToggle<CR>", { silent = true, noremap = true })
+		end,
+	},
+	{
+		"nvim-treesitter/playground",
+		dependencies = "nvim-treesitter/nvim-treesitter",
+	},
+	"tpope/vim-dotenv",
+	{
+		"tpope/vim-fugitive",
+		config = function()
+			vim.keymap.set("n", "<leader>go", ":GBrowse!<CR>", { silent = true, noremap = true })
+			vim.keymap.set("v", "<leader>go", ":GBrowse!<CR>", { silent = true, noremap = true })
+			vim.keymap.set("n", "<leader>gr", ":Gread<CR>", { silent = true, noremap = true })
+			vim.keymap.set("n", "<leader>gb", ":Git blame<CR>", { silent = true, noremap = true })
+			vim.keymap.set("n", "<leader>gp", ":Git push<CR>", { silent = true, noremap = true })
+			vim.keymap.set("n", "<leader>gt", ":Git commit -am'wip'<CR>", { silent = true, noremap = true })
+			vim.keymap.set("n", "<leader>gv", ":Git commit -v<CR>", { silent = true, noremap = true })
+			vim.keymap.set("n", "<leader>gu", ":Git add -u<CR>", { silent = true, noremap = true })
+		end,
+	},
+	"tpope/vim-eunuch",
+	{
+		"kylechui/nvim-surround",
+		version = "*", -- Use for stability; omit to use `main` branch for the latest features
+		event = "VeryLazy",
+		config = true,
+	},
+	"tpope/vim-rhubarb",
+	"tpope/vim-repeat",
+	{ "norcalli/nvim-colorizer.lua", dependencies = "nvim-treesitter/nvim-treesitter" },
+	{
+		"ludovicchabant/vim-gutentags",
+		init = function() end,
+		event = { "BufReadPost", "BufNewFile" },
+	},
+	{
+		"vim-test/vim-test",
+		config = function()
+			vim.g["test#strategy"] = "neovim"
+
+			-- Set test executable for various languages
+			vim.g["test#ruby#minitest#executable"] = "bundle exec ruby -Itest/"
+
+			-- Use gotestsum instead of go test for colorful output
+			vim.g["test#go#gotest#executable"] = "gotestsum --"
+			vim.g["test#go#gotest#options"] = {
+				nearest = "-v",
+				file = "-v",
+			}
+
+			vim.g["test#rust#cargotest#options"] = {
+				nearest = "-- --nocapture",
+			}
+
+			vim.g["test#python#pytest#options"] = {
+				nearest = "-s",
+				file = "-s",
+			}
+
+			vim.g["test#ruby#rspec#options"] = {
+				nearest = "--format documentation",
+				file = "--format documentation",
+				suite = "--tag ~slow",
+			}
+
+			vim.g["test#typescript#jest#options"] = {
+				nearest = "--verbose -e",
+				file = "--verbose",
+			}
+
+			vim.g["test#python#runner"] = "pytest"
+			vim.g["test#runner_commands"] = { "PyTest", "RSpec", "GoTest", "Minitest", "Jest" }
+
+			-- Key mappings for test commands
+			vim.keymap.set("n", "<leader>tf", ":TestFile<CR>", { noremap = true, silent = true })
+			vim.keymap.set("n", "<leader>tl", ":TestLast<CR>", { noremap = true, silent = true })
+			vim.keymap.set("n", "<leader>ts", ":TestSuite<CR>", { noremap = true, silent = true })
+			vim.keymap.set("n", "<leader>tt", ":TestNearest<CR>", { noremap = true, silent = true })
+			vim.keymap.set("n", "<leader>tu", ":TestNearest<CR>", { noremap = true, silent = true })
+			-- Go debug nearest
+			function _G.GoDebugNearest()
+				vim.g.test_go_runner = "delve"
+				vim.cmd("TestNearest")
+				vim.cmd("unlet g:test_go_runner")
+			end
+		end,
+	},
+	{
+		"junegunn/vim-easy-align",
+		config = function()
+			vim.keymap.set({ "n", "x" }, "ga", "<Plug>(EasyAlign)")
+		end,
+	},
+	{
+		"nvim-tree/nvim-tree.lua",
+		dependencies = "nvim-tree/nvim-web-devicons",
+		config = function() end,
+	},
+	{
+		"subnut/nvim-ghost.nvim",
+		cond = vim.env.SSH_TTY == nil,
+		event = "VeryLazy",
+		init = function()
+			vim.g.nvim_ghost_autostart = 1
+
+			-- SEE: https://github.com/subnut/nvim-ghost.nvim/issues/38
+			vim.g.nvim_ghost_super_quiet = 1
+		end,
+	},
+	{
+		"folke/todo-comments.nvim",
+		config = function() end,
+	},
+	{
+		"smjonas/inc-rename.nvim",
+		config = function()
+			require("inc_rename").setup({})
+			vim.keymap.set({ "n", "v" }, "<leader>ri", ":IncRename ", {
+				noremap = true,
+				silent = true,
+			})
+			vim.keymap.set({ "n", "v" }, "<leader>rn", ":IncRename ", {
+				noremap = true,
+				silent = true,
+			})
+		end,
+	},
+	{
+		"selimacerbas/mdkite.nvim",
+		dependencies = { "selimacerbas/kitehost.nvim" },
+		ft = "markdown",
+		cmd = "MdKite",
+		opts = {},
+	},
+	{
+		"pwntester/octo.nvim",
+		enabled = not use_ghlite,
+		dependencies = {
+			"nvim-lua/plenary.nvim",
+			"ibhagwan/fzf-lua",
+			"nvim-tree/nvim-web-devicons",
+		},
+		cmd = { "Octo", "PRReviews", "PRReviewsAll", "PRReviewCheckout", "PRReviewCleanup" },
+		keys = {
+			{
+				"<leader>gR",
+				function()
+					require("pr-reviews").pick()
+				end,
+				desc = "PR review requests",
+			},
+		},
+		config = function()
+			require("octo").setup({
+				picker = "fzf-lua",
+				use_local_fs = false,
+				mappings = require("pr-reviews").octo_mappings,
+				picker_config = {
+					use_emojis = false,
+					mappings = {
+						open_in_browser = { lhs = "<C-b>", desc = "open issue in browser" },
+					},
+				},
+			})
+			require("pr-reviews").setup()
+		end,
+	},
+	{
+		"daliusd/ghlite.nvim",
+		enabled = use_ghlite,
+		dependencies = {
+			"lewis6991/async.nvim",
+			"ibhagwan/fzf-lua",
+		},
+		cmd = {
+			"PRReviews",
+			"PRReviewsAll",
+			"PRReviewCurrent",
+			"PRReviewCheckout",
+			"PRReviewCleanup",
+			"GHLitePRSelect",
+			"GHLitePRView",
+			"GHLitePRLoadComments",
+			"GHLitePRAddComment",
+			"GHLitePRStartReview",
+			"GHLitePRSubmitReview",
+			"GHLitePRApprove",
+			"GHLitePRRequestChanges",
+			"GHLitePRList",
+			"GHLitePRCheckout",
+			"GHLitePRMerge",
+			"GHLitePRDiscardReview",
+			"GHLitePRDiff",
+			"GHLitePRDiffview",
+			"GHLitePRAddPRComment",
+			"GHLitePRResolveComment",
+			"GHLitePRUnresolveComment",
+			"GHLitePRToggleFileViewed",
+			"GHLitePRUpdateComment",
+			"GHLitePROpenComment",
+			"GHLitePRDeleteComment",
+			"GHLitePRExportComments",
+			"GHLiteCommitView",
+		},
+		keys = {
+			{
+				"<leader>gP",
+				function()
+					require("pr-reviews").review_current()
+				end,
+				desc = "Review current PR inline",
+			},
+			{
+				"<leader>gR",
+				function()
+					require("pr-reviews").pick()
+				end,
+				desc = "PR review requests",
+			},
+		},
+		config = function()
+			require("pr-review-ghlite").setup()
+			require("pr-reviews").setup()
+		end,
+	},
+	{
+		"stevearc/conform.nvim",
+		config = function()
+			require("conform").setup({
+				format_on_save = {
+					timeout_ms = 500,
+					lsp_format = "fallback",
+				},
+				formatters_by_ft = {
+					lua = { "stylua" },
+					-- Conform will run multiple formatters sequentially
+					python = { "isort", "black", timeout_ms = 5000 },
+					-- You can customize some of the format options for the filetype (:help conform.format)
+					rust = { "rustfmt", lsp_format = "fallback" },
+					sh = { "shfmt" },
+					go = { "gofmt", "goimports", "gci", "golangci-lint" },
+					-- Conform will run the first available formatter
+					ruby = {
+						"prettierd",
+						"prettier",
+						"rufo",
+						"rubyfmt",
+						"rubocop",
+						"solargraph",
+						timeout_ms = 7000,
+						stop_after_first = true,
+						lsp_format = "prefer",
+					},
+					javascript = { "prettierd", "prettier", stop_after_first = true },
+					typescript = { "prettierd", "prettier", stop_after_first = true },
+					typescriptreact = { "prettierd", "prettier", stop_after_first = true },
+					sql = { "sql_formatter" },
+				},
+				log_level = vim.log.levels.DEBUG,
+			})
+
+			vim.keymap.set("n", "<leader>bf", function()
+				require("conform").format()
+			end, {
+				noremap = false,
+				silent = true,
+			})
+			vim.api.nvim_create_autocmd("BufWritePre", {
+				pattern = { "*.ts", "*.rs", "*.py", "*.lua", "*.js", "*.sh", "*.go" },
+				callback = function()
+					require("conform").format({ timeout_ms = 500, lsp_format = "fallback" })
+				end,
+			})
+		end,
+	},
+	{
+		-- use oil.nvim for mass file / directory editing
+		"stevearc/oil.nvim",
+		---@module 'oil'
+		---@type oil.SetupOpts
+		opts = {},
+		-- Optional dependencies
+		dependencies = {
+			{ "echasnovski/mini.icons", opts = {} },
+			"nvim-lua/plenary.nvim",
+			"nvim-tree/nvim-web-devicons",
+		},
+		-- dependencies = { "nvim-tree/nvim-web-devicons" }, -- use if prefer nvim-web-devicons
+		config = function()
+			require("oil").setup({
+				float = {
+					border = "rounded",
+					winblend = 10,
+					padding = 5,
+					highlights = {
+						border = "Normal",
+						background = "Normal",
+					},
+				},
+			})
+			vim.keymap.set("n", "<leader>wo", require("oil").open_float, { desc = "Open parent directory" })
+		end,
+		opts_extend = { "sources.default" },
+	},
+	{
+		"folke/lazydev.nvim",
+		ft = "lua", -- only load on lua files
+		opts = {
+			library = {
+				-- See the configuration section for more details
+				-- Load luvit types when the `vim.uv` word is found
+				{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
+			},
+		},
+	},
+	{
+		"chrisgrieser/nvim-lsp-endhints",
+		event = "LspAttach",
+		opts = function()
+			local tokens = require("dotfiles-theme").tokens()
+			return {
+				icons = {
+					type = tokens["symbol.annotation.type"] .. " ",
+					parameter = tokens["symbol.annotation.parameter"] .. " ",
+					offspec = tokens["symbol.annotation.nonstandard"] .. " ", -- hint kind not defined in official LSP spec
+					unknown = tokens["symbol.annotation.unspecified"] .. " ", -- hint kind is nil
+				},
+				label = {
+					truncateAtChars = 20,
+					padding = 1,
+					marginLeft = 0,
+					sameKindSeparator = ", ",
+				},
+				extmark = {
+					priority = 50,
+				},
+				autoEnableHints = true,
+			}
+		end,
+	},
+	{
+		"nvim-treesitter/nvim-treesitter-context",
+		enabled = true, -- Enable this plugin (Can be enabled/disabled later via commands) # broken for v12
+		opts = {
+			multiwindow = true, -- Enable multiwindow support.
+			max_lines = 0, -- How many lines the window should span. Values <= 0 mean no limit.
+			min_window_height = 32, -- Minimum editor window height to enable context. Values <= 0 mean no limit.
+			line_numbers = true,
+			multiline_threshold = 20, -- Maximum number of lines to show for a single context
+			separator = "⎯", -- Separator between context and line number
+			trim_scope = "outer", -- Which context lines to discard if `max_lines` is exceeded. Choices: 'inner', 'outer'
+			mode = "cursor", -- Line used to calculate context. Choices: 'cursor', 'topline'
+		},
+	},
+	{
+		"brenoprata10/nvim-highlight-colors",
+		opts = {
+			render = "background",
+			enable_hex = true,
+			enable_short_hex = true,
+			enable_rgb = true,
+			enable_hsl = true,
+			enable_var_usage = true,
+			enable_named = true,
+			enable_tailwind = "normal",
+		},
+	},
+	{
+		"nvim-java/nvim-java",
+		ft = "java",
+		enabled = function()
+			if vim.fn.executable("javac") ~= 1 then
+				return false
+			end
+			-- macOS ships a javac stub even when no JDK is installed.
+			vim.fn.system({ "javac", "-version" })
+			return vim.v.shell_error == 0
+		end,
+		config = function()
+			require("java").setup({
+				spring_boot_tools = { enable = false },
+			})
+			vim.lsp.enable("jdtls")
+		end,
+	},
+	{
+		"joryeugene/dadbod-grip.nvim",
+		opts = {
+			completion = true,
+			keymaps = {
+				-- <C-CR> requires tmux `extended-keys on` to disambiguate from
+				-- plain <CR>; this tmux config has it off, so bind a plain key
+				-- instead of depending on that terminal capability.
+				qpad_execute = "<leader>dr",
+			},
+		},
+		init = function() end,
+	},
+}, {
+	-- Bootstrap installs pinned plugins without rewriting the checked-in lockfile.
+	lockfile = vim.env.DOTFILES_NVIM_BOOTSTRAP_LOCK,
+})
+
+vim.keymap.set("n", "<leader>vpu", ":Lazy update<CR>", { silent = true, noremap = true })
+vim.keymap.set("n", "<leader>vpi", ":Lazy home<CR>", { silent = true, noremap = true })
+vim.keymap.set("n", "<leader>vpc", ":Lazy clean<CR>", { silent = true, noremap = true })
+
+vim.cmd([[set secure]])
