@@ -228,31 +228,12 @@ vim.cmd("cnoreabbrev WQ wq")
 vim.cmd("cnoreabbrev Wq! wq!")
 vim.cmd("cnoreabbrev WQ! wq!")
 
--- TODO: ale is only used for legacy ruby linting but conform.nvim could replace this i think
-vim.g.ale_fixers = {
-  ruby = { "rubocop" },
-  rspec = { "rubocop" },
-  ["javascript.jsx"] = { "eslint" },
-  javascript = { "eslint" },
-  json = { "jq" },
-  sh = { "shfmt" },
-}
-
-vim.g.ale_linters = {
-  ruby = { "rubocop" },
-  rspec = { "rubocop" },
-  ["javascript.jsx"] = { "eslint" },
-  javascript = { "eslint" },
-}
-
 vim.g.ale_keep_list_window_open = 0
 vim.g.ale_lint_delay = 200
 vim.g.ale_lint_on_enter = 1
 vim.g.ale_lint_on_save = 1
 vim.g.ale_lint_on_text_changed = "always"
 vim.g.ale_open_list = 0
-vim.g.ale_ruby_bundler_executable = "bundle"
-vim.g.ale_ruby_rubocop_executable = "bundle"
 vim.g.ale_set_loclist = 0
 vim.g.ale_linters_explicit = 1
 vim.g.ale_set_quickfix = 0
@@ -448,14 +429,6 @@ vim.api.nvim_create_autocmd("FileType", {
     end, { noremap = true, silent = true, buffer = true })
   end,
 })
-
--- RSpec settings
--- TODO: replace formatting with conform.nvim config
--- vim.keymap.set('n', '<leader>da', ':!bundle exec rubocop -ADES %:p<CR>', { noremap = true, silent = true })
--- vim.keymap.set('v', '<Bslash>hl', ':s/\\v:([^ ]*)\\s\\=\\>/\\1:/g<CR>', { noremap = true, silent = true })
--- vim.keymap.set('v', '<Bslash>hr', ':s/\\v(\\w+):/"\\1" =>/g<CR>', { noremap = true, silent = true })
--- vim.keymap.set('v', '<Bslash>hs', ':s/\\v[\\\"\\'](\\w+)[\\\"\\']\\s+\\=\\>\\s+/\\1\\: /g<CR>', { noremap = true, silent = true })
--- vim.keymap.set('v', '<Bslash>hj', ':s/\\v\\"(\\w+)\\":\\s+/"\\1" => /g<CR>', { noremap = true, silent = true })
 
 -- Python settings
 vim.api.nvim_create_augroup("filetype_python", { clear = true })
@@ -1356,12 +1329,10 @@ require("lazy").setup({
     "stevearc/conform.nvim",
     config = function()
       require("conform").setup({
-        format_on_save = function(buf)
-          local ft = vim.bo[buf].filetype
-          if ft == "sql" or ft == "sql.bigquery" then
-            return { timeout_ms = 5000, lsp_format = "never" }
-          end
-        end,
+        format_on_save = {
+          timeout_ms = 500,
+          lsp_format = "fallback",
+        },
         formatters_by_ft = {
           lua = { "stylua" },
           -- Conform will run multiple formatters sequentially
@@ -1386,37 +1357,8 @@ require("lazy").setup({
           typescript = { "prettierd", "prettier", stop_after_first = true },
           typescriptreact = { "prettierd", "prettier", stop_after_first = true },
           sql = { "sql_formatter" },
-          ["sql.bigquery"] = { "bigquery_sql", timeout_ms = 5000 },
         },
         log_level = vim.log.levels.DEBUG,
-        formatters = {
-          bigquery_sql = {
-            command = "sql-format-bigquery",
-            stdin = true,
-            args = function(_, ctx)
-              local settings, warning = require("bigquery").project_formatter_config(ctx.buf)
-              if warning then
-                error(warning)
-              end
-              return { "--config", vim.json.encode(settings), "--stdin-filename", "$FILENAME" }
-            end,
-          },
-          sql_formatter = {
-            args = function(_, ctx)
-              local settings, _, warning = require("bigquery").formatter_config(ctx.buf)
-              if warning then
-                error(warning)
-              end
-              return { "--config", vim.json.encode(settings) }
-            end,
-          },
-          rubocop = {
-            command = "rubocop",
-            inherit = false,
-            stdin = false,
-            args = { "-A", "-f", "quiet", "$FILENAME" },
-          },
-        },
       })
 
       vim.keymap.set("n", "<leader>bf", function()
@@ -1525,7 +1467,6 @@ require("lazy").setup({
       enable_tailwind = "normal",
     },
   },
-  "cedarbaum/fugitive-azure-devops.vim",
   {
     "nvim-java/nvim-java",
     ft = "java",
